@@ -1,0 +1,24 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>修圖都ok</title>
+        <item>
+            <title>1.0</title>
+            <pubDate>Wed, 23 Dec 2026 23:09:59 +0800</pubDate>
+            <link>https://imokahhhh.com/edit-ok</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h2>修圖都ok 1.0 免費測試版</h2>
+<ul>
+  <li>第一個公開版本，功能全部開放。正式版之後會收費。</li>
+  <li>匯入 RAW 或 JPG，套上 TAO 等濾鏡，再調整光線、顏色、曲線與局部。</li>
+  <li>一鍵「道慈老師修圖」：一次處理水平、白平衡、影調與構圖，多選就整批套用。</li>
+  <li>AI 挑圖、同步設定、批次輸出，適合一次整理很多張照片。</li>
+  <li>有新版本時在背景下載，結束 App 時安裝。</li>
+</ul>
+]]></description>
+            <enclosure url="https://imokahhhh.com/edit-ok/downloads/EditOK-1.0.dmg" length="20138317" type="application/octet-stream" sparkle:edSignature="cL1WxwZlXZ0HEUKthoHpqYMbQP+8465t+uhelrjljSzZRd+Ny2z8FP+0OI0qHf2dNsJboUuSQX3/uGsOpL8wAg=="/>
+        </item>
+    </channel>
+</rss>

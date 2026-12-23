@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sceIOt0gpxLDvytZNnuUxyoiETSsYgsc3dvZy9iKEdg=' 'sha256-dmUm5A2AVLvx726P/o8iQdgtp9TnEjDMkW97bbSpfqw=' 'sha256-vRE6xg14itTYCjlKwXBdGG5PRsqrLvcMd3/B5PL3qx0=' 'sha256-D3caKY73TRkcxqV2fgw47Yta+Zq5LjPKTcOZ6GLD+VQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if (window.top !== window.self) document.documentElement.style.display = 'none';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>修圖都ok：在 Mac 上修 RAW，整批一次修好</title>
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="匯入 RAW，套上濾鏡，把整批照片一次修好。免費測試版，macOS 14 以上。">
+<meta property="og:title" content="修圖都ok">
+<meta property="og:description" content="匯入 RAW，套上濾鏡，把整批照片一次修好。免費測試版，macOS 14 以上。">
+<meta property="og:image" content="https://imokahhhh.com/edit-ok/icons/app-icon-256.png">
+<style>
+/* Hallmark · shape: Index-First product page · genre: editorial · theme: custom (imokahhhh style) · job: try (download a Mac app)
+ * nav: a frosted bar, the app name and two quiet links · footer: a band with the policy link and the contact address · hero: head and download on columns 1 to 5, the real app window on 6 to 12
+ * signature: one raw photo split by a line you drag, before on the left and after on the right · axes: light/system-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* REFLEX 1 stays open on purpose: the user asked for Apple system type on every imokahhhh page */
+/* Hallmark · waive 29 · .bar uses --nav-glass with saturate and blur · the frosted bar is the imokahhhh chrome shared with the home page and the gallery */
+:root {
+  color-scheme: light;
+  --color-paper: oklch(97.2% 0.006 82);
+  --color-band: oklch(93.6% 0.011 76);
+  --color-card: oklch(99% 0.004 82);
+  --color-tile: oklch(90.5% 0.013 74);
+  --color-ink: oklch(19% 0.024 52);
+  --color-ink-2: oklch(31% 0.018 54);
+  --color-muted: oklch(46% 0.014 60);
+  --color-hairline: oklch(83% 0.011 70);
+  --color-focus: var(--color-ink);
+  --nav-glass: oklch(97.2% 0.006 82 / 0.8);
+  --ring: 0 0 0 1px oklch(19% 0.024 52 / 0.05);
+  --shadow-lift: 0 0 0 1px oklch(19% 0.024 52 / 0.06), 0 14px 30px -18px oklch(19% 0.024 52 / 0.35);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Helvetica Neue", "Noto Sans TC", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", "Helvetica Neue", "Noto Sans TC", Arial, sans-serif;
+  --lang-zh-hant: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+  --lang-zh-hans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  --lang-ja: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --lang-ko: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --lang-hi: -apple-system, BlinkMacSystemFont, "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-md: 17px; --text-lg: 21px; --text-xl: 28px; --text-2xl: 40px; --text-display: clamp(44px, 7vw, 72px);
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 20px; --space-xl: 28px; --space-2xl: 52px; --space-3xl: 90px;
+  --radius-xl: 28px; --radius-lg: 20px; --radius-md: 14px; --radius-pill: 9999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); --dur: 240ms; --dur-long: 480ms;
+  --container: 1200px; --gutter: 40px; --bar-h: 52px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink-2); font-family: var(--font); font-size: var(--text-md); line-height: 1.47; letter-spacing: -0.016em; -webkit-font-smoothing: antialiased; touch-action: manipulation; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); color: var(--color-ink); font-weight: 600; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 導覽列 */
+.bar { position: sticky; top: 0; z-index: 30; background: var(--nav-glass); -webkit-backdrop-filter: saturate(160%) blur(20px); backdrop-filter: saturate(160%) blur(20px); box-shadow: 0 1px 0 var(--color-hairline); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: var(--bar-h); }
+.brand { display: flex; align-items: baseline; gap: var(--space-sm); text-decoration: none; color: var(--color-ink); font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: 0.012em; white-space: nowrap; border-radius: 6px; }
+.brand small { font-size: var(--text-xs); font-weight: 400; letter-spacing: 0; color: var(--color-muted); }
+.nav { display: flex; gap: var(--space-lg); }
+.nav a { white-space: nowrap; font-size: var(--text-xs); color: var(--color-ink-2); text-decoration: none; padding-block: var(--space-sm); border-radius: 4px; transition: color var(--dur) var(--ease); }
+.nav a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: var(--color-hairline); }
+.nav a[aria-current="page"] { color: var(--color-ink); }
+
+/* 膠囊按鈕：1px ink 外框，滑上去變 ink 底 */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); border: 1px solid var(--color-ink); color: var(--color-ink); background: transparent; font: inherit; font-size: var(--text-sm); text-decoration: none; cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.btn:hover { background: var(--color-ink); color: var(--color-paper); }
+.btn:active { opacity: 0.85; }
+.btn[aria-disabled="true"] { border-color: var(--color-hairline); color: var(--color-muted); pointer-events: none; }
+.link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-hairline); text-underline-offset: 0.25em; border-radius: 3px; transition: text-decoration-color var(--dur) var(--ease); }
+.link:hover { text-decoration-color: var(--color-ink); }
+
+/* 頁尾 */
+.foot { margin-top: var(--space-2xl); background: var(--color-band); border-top: 1px solid var(--color-hairline); }
+.foot .container { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-xl); padding-block: var(--space-lg) var(--space-xl); font-size: var(--text-xs); color: var(--color-muted); }
+.foot a { color: var(--color-ink-2); text-decoration: none; border-radius: 3px; }
+.foot a:hover { color: var(--color-ink); text-decoration: underline; }
+
+section { padding-block: var(--space-xl); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.sec-head h2 { font-size: var(--text-2xl); line-height: 1.05; letter-spacing: -0.015em; }
+.sec-head span { font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) { :root { --gutter: 22px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --bar-h: 48px; } .nav { gap: var(--space-md); } .brand small { display: none; } .sec-head { flex-direction: column; align-items: flex-start; gap: var(--space-2xs); } .sec-head h2 { font-size: var(--text-xl); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; padding-block: var(--space-3xl) var(--space-2xl); }
+.hero .app-icon { display: block; width: 64px; height: 64px; border-radius: var(--radius-md); }
+.hero h1 { margin-top: var(--space-lg); font-size: var(--text-display); line-height: 1.04; letter-spacing: -0.022em; }
+.hero .lede { margin-top: var(--space-md); font-size: var(--text-lg); color: var(--color-ink-2); max-width: 28ch; }
+.hero .act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-xl); }
+.hero .req { font-size: var(--text-sm); color: var(--color-muted); }
+
+
+/* 開場的 App 畫面:真的截圖,不加框以外的裝飾 */
+.shot { display: block; width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--shadow-lift); background: var(--color-tile); }
+
+/* 修圖前後:拖中間的線比較 */
+.cmp { position: relative; aspect-ratio: 1598 / 1059; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-tile); --p: 50%; touch-action: pan-y; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmp .b { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.cmp .line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; margin-left: -1px; background: var(--color-card); pointer-events: none; }
+.cmp .line::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--color-card); box-shadow: var(--shadow-lift); }
+.cmp .line svg { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; z-index: 1; color: var(--color-ink); }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cmp:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.cmp .tag { position: absolute; bottom: var(--space-md); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--nav-glass); color: var(--color-ink); font-size: var(--text-sm); pointer-events: none; }
+.cmp .t1 { left: var(--space-md); } .cmp .t2 { right: var(--space-md); }
+
+/* 三件事 */
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.way { padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--color-card); box-shadow: var(--ring); min-width: 0; }
+.way h3 { font-size: var(--text-lg); line-height: 1.2; }
+.way p { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: 1.5; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.panel { padding: var(--space-xl); border-radius: var(--radius-xl); background: var(--color-band); min-width: 0; }
+.panel h2 { font-size: var(--text-xl); line-height: 1.15; margin-bottom: var(--space-md); }
+.rel { list-style: none; margin: 0; padding: 0; }
+.rel li { padding-block: var(--space-sm); border-top: 1px solid var(--color-hairline); }
+.rel li:first-child { border-top: 0; padding-top: 0; }
+.rel .rv { display: flex; gap: var(--space-sm); align-items: baseline; }
+.rel .rv b { color: var(--color-ink); font-weight: 600; }
+.rel .rv span { font-size: var(--text-xs); color: var(--color-muted); }
+.rel .rd { font-size: var(--text-sm); line-height: 1.5; }
+.rel .rd h2 { display: none; }
+.rel .rd ul { margin: var(--space-2xs) 0 0; padding-left: 1.1em; }
+.rel .rd li { border: 0; padding: 0; margin-bottom: 2px; }
+.perm { margin: 0; padding-left: 1.1em; font-size: var(--text-sm); line-height: 1.55; }
+.perm li { margin-bottom: var(--space-sm); }
+.panel > p { margin-top: var(--space-md); font-size: var(--text-sm); }
+.perm b { color: var(--color-ink); font-weight: 600; }
+
+/* 結尾的下載 */
+.again { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-xl); border-radius: var(--radius-xl); background: var(--color-card); box-shadow: var(--ring); }
+.again .who { display: flex; align-items: center; gap: var(--space-md); }
+.again img { width: 48px; height: 48px; border-radius: 11px; }
+.again h2 { font-size: var(--text-lg); line-height: 1.2; }
+.again p { font-size: var(--text-sm); color: var(--color-muted); }
+
+
+@media (max-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-2xl) var(--space-xl); }
+  .ways, .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .hero .lede { font-size: var(--text-md); }
+  .panel, .again { padding: var(--space-lg); border-radius: var(--radius-lg); }
+}
+/* ok-i18n 版面：語言按鈕放在導覽列最右；窄螢幕導覽列放不下時，imokahhhh 連結先收起（頁尾還有） */
+.nav { align-items: center; }
+:lang(ja) :is(h1, h2, h3) { word-break: auto-phrase; }
+@media (max-width: 40rem) { .nav > a[href="/"] { display: none; } }
+@media (max-width: 23.75rem) { .nav { gap: var(--space-sm); } .lang-btn { padding: 0 var(--space-xs); } #langCur { display: none; } }
+/* ok-i18n:start */
+/* ok-i18n：語言選單與各語言字體。顏色、圓角、陰影全部走頁面自己的 token。 */
+:root:lang(zh-Hans) { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Noto Sans SC", "Microsoft YaHei", sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:root:lang(ja) { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; }
+:root:lang(ko) { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+:root:lang(hi) { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", sans-serif; --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", sans-serif; }
+:root:lang(hi) body, :root:lang(ko) body, :root:lang(ja) body { letter-spacing: 0; }
+:root:lang(en), :root:lang(es), :root:lang(pt), :root:lang(ms), :root:lang(hi) { word-break: normal; overflow-wrap: break-word; }
+
+.lang { position: relative; flex: none; }
+.lang-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px; font: inherit; font-size: var(--text-xs, 12px); color: var(--color-ink-2); background: transparent; border: 1px solid var(--color-hairline); border-radius: var(--radius-pill, 9999px); cursor: pointer; white-space: nowrap; transition: color var(--dur, 240ms) var(--ease), border-color var(--dur, 240ms) var(--ease), background-color var(--dur, 240ms) var(--ease); }
+.lang-btn svg { width: 14px; height: 14px; flex: none; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { color: var(--color-ink); border-color: var(--color-ink); }
+.lang-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+.lang-btn:active { background: var(--color-band); }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 176px; max-height: min(70dvh, 420px); overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--color-card); border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-lift); }
+.lang-menu[hidden] { display: none; }
+.lang-menu button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: var(--space-xs) var(--space-sm); font: inherit; font-size: var(--text-sm, 14px); line-height: 1.35; letter-spacing: 0; color: var(--color-ink); background: transparent; border: 0; border-radius: 9px; cursor: pointer; text-align: left; }
+.lang-menu button[lang="zh-Hant"] { font-family: var(--lang-zh-hant); }
+.lang-menu button[lang="zh-Hans"] { font-family: var(--lang-zh-hans); }
+.lang-menu button[lang="ja"] { font-family: var(--lang-ja); }
+.lang-menu button[lang="ko"] { font-family: var(--lang-ko); }
+.lang-menu button[lang="hi"] { font-family: var(--lang-hi); }
+.lang-menu button:hover { background: var(--color-band); }
+.lang-menu button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.lang-menu button[aria-checked="true"]::after { content: ""; width: 9px; height: 5px; margin-top: -3px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .lang-btn { transition: none; } }
+/* ok-i18n:end */
+
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="container bar-in">
+    <a class="brand" href="./"><span data-i="name">修圖都ok</span><small data-i="ch">我都ok啊</small></a>
+    <nav class="nav" aria-label="網站" data-ia="aria-label:nav_aria">
+      <a href="privacy/" data-i="nav_privacy">隱私權政策</a><a href="/">imokahhhh</a><div class="lang" id="lang">
+  <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Language"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c1.8 1.7 2.7 3.8 2.7 6.3S9.8 12.6 8 14.3M8 1.7C6.2 3.4 5.3 5.5 5.3 8s.9 4.6 2.7 6.3"/></svg><span id="langCur">繁中</span></button>
+  <ul class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden></ul>
+</div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container hero">
+    <div>
+      <img class="app-icon" src="icons/app-icon-256.png" alt="修圖都ok 圖示" data-ia="alt:icon_alt" width="64" height="64">
+      <h1 data-i="name">修圖都ok</h1>
+      <p class="lede" data-i="lede">匯入 RAW，套上濾鏡，把整批照片一次修好。</p>
+      <div class="act">
+        <a class="btn" id="dlBtn" href="#get" aria-disabled="true" data-i="dl">下載</a>
+        <span class="req" id="dlMeta" data-i="req">免費測試版，macOS 14 以上</span>
+      </div>
+    </div>
+    <img class="shot" src="img/app.webp" alt="修圖都ok 的畫面：左邊是照片，右邊是直方圖和調整拉桿" data-ia="alt:shot_alt" width="1100" height="712">
+  </div>
+
+  <section class="container" aria-labelledby="c-h">
+    <div class="sec-head"><h2 id="c-h" data-i="c_h">同一張 RAW</h2><span data-i="c_sub">拖中間的線，看修圖前後</span></div>
+    <div class="cmp" id="cmp">
+      <img src="img/after.webp" alt="修圖後的照片，建築與天空變成暖色調" data-ia="alt:after_alt" width="1598" height="1059" loading="lazy">
+      <img class="b" src="img/before.webp" alt="修圖前的照片，天空偏灰紫" data-ia="alt:before_alt" width="1598" height="1059" loading="lazy">
+      <span class="tag t1" data-i="before">修圖前</span><span class="tag t2" data-i="after">修圖後</span>
+      <span class="line" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5 2.5 9 6 13M12 5l3.5 4L12 13"/></svg></span>
+      <input type="range" min="0" max="100" value="50" id="cmpR" aria-label="修圖前後比較" data-ia="aria-label:cmp_aria">
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="w-h">
+    <div class="sec-head"><h2 id="w-h" data-i="w_h">一次整理很多張</h2></div>
+    <div class="ways">
+      <div class="way"><h3 data-i="w1_h">道慈老師修圖</h3><p data-i="w1_p">一鍵處理水平、白平衡、影調和構圖，多選就整批套用。</p></div>
+      <div class="way"><h3 data-i="w2_h">AI 挑圖</h3><p data-i="w2_p">連拍只留最好的一張，閉眼和糊掉的先跳過，挑中的打上星號。</p></div>
+      <div class="way"><h3 data-i="w3_h">RAW 與批次輸出</h3><p data-i="w3_p">讀 Sony、Canon、Nikon 的 RAW，也收 JPG。修好的設定可以同步到整批，再一起輸出。</p></div>
+    </div>
+  </section>
+
+  <section class="container" id="get" aria-label="測試版說明與更新紀錄" data-ia="aria-label:get_aria">
+    <div class="pair">
+      <div class="panel">
+        <h2 data-i="beta_h">這是測試版</h2>
+        <ul class="perm">
+          <li data-i="beta1">功能全部免費開放，正式版之後會收費。</li>
+          <li data-i="beta2">App 不會改寫你的原始照片，重要的檔案還是請先備份。</li>
+          <li data-i="beta3">Fujifilm、Ricoh 和黑白機身的 RAW，以及接相機連線拍攝，還沒用實機完整測過。</li>
+          <li data-i="beta4!">遇到問題請來信 <a class="link" href="mailto:imokahhhh@gmail.com">imokahhhh@gmail.com</a>。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 data-i="rel_h">更新紀錄</h2>
+        <ol class="rel" id="relList" hidden></ol>
+        <p id="relEmpty" data-i="rel_empty">App 會在背景下載新版本，等你結束 App 才安裝。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="g-h">
+    <div class="again">
+      <div class="who"><img src="icons/app-icon-256.png" alt="" width="48" height="48"><div><h2 id="g-h" data-i="name">修圖都ok</h2><p data-i="meta2">免費測試版，macOS 14 以上，已通過 Apple 公證</p></div></div>
+      <a class="btn" id="dlBtn2" href="#get" aria-disabled="true" data-i="dl">下載</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <a href="privacy/" data-i="nav_privacy">隱私權政策</a>
+    <a href="mailto:imokahhhh@gmail.com">imokahhhh@gmail.com</a>
+    <a href="/" data-i="ch">我都ok啊</a>
+  </div>
+</footer>
+<script>
+(function () {
+  function T(k) { return window.OK ? OK.t(k) : ((window.OK_I18N || {})[k] || [''])[0]; }
+  function F(k, v) { return T(k).replace(/\{(\w+)\}/g, function (m, x) { return x in v ? v[x] : m; }); }
+  function L() { return window.OK ? OK.lang() : 'zh-Hant'; }
+  var latest = null, rels = null;
+
+  // 下載：讀發版腳本產生的 latest.json；讀不到就維持不能按
+  fetch('latest.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !/^downloads\/[\w.-]+\.dmg$/.test(d.file || '')) return;
+    latest = d; renderLatest();
+  }).catch(function () {});
+  function renderLatest() {
+    if (!latest) return;
+    ['dlBtn', 'dlBtn2'].forEach(function (id) {
+      var b = document.getElementById(id);
+      b.href = latest.file; b.removeAttribute('aria-disabled'); b.removeAttribute('data-i'); b.textContent = F('dl_ver', { v: latest.version });
+    });
+    var m = document.getElementById('dlMeta'); m.removeAttribute('data-i');
+    m.textContent = F('dl_meta', { size: latest.size || '', date: latest.date || '' });
+  }
+
+  // 更新紀錄：讀 App 自動更新用的 appcast.xml，網頁和 App 內是同一份；其他語言用字典裡的 rel_<版本>
+  fetch('appcast.xml', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (xml) {
+    if (!xml) return;
+    var items = Array.prototype.slice.call(new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('item'), 0, 3);
+    if (!items.length) return;
+    rels = items.map(function (it) {
+      return {
+        v: (it.getElementsByTagNameNS('*', 'shortVersionString')[0] || it.getElementsByTagName('title')[0] || {}).textContent || '',
+        pd: new Date((it.getElementsByTagName('pubDate')[0] || {}).textContent || ''),
+        html: (it.getElementsByTagName('description')[0] || {}).textContent || ''
+      };
+    });
+    renderRels();
+  }).catch(function () {});
+  var LOC = { 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', es: 'es', pt: 'pt-BR', hi: 'hi-IN', ms: 'ms-MY' };
+  function renderRels() {
+    if (!rels) return;
+    var lang = L(), list = document.getElementById('relList');
+    list.textContent = '';
+    rels.forEach(function (r) {
+      var pd = r.pd, ds = '';
+      if (!isNaN(pd)) {
+        if (lang === 'zh-Hant' || lang === 'zh-Hans') ds = pd.getFullYear() + ' 年 ' + (pd.getMonth() + 1) + ' 月 ' + pd.getDate() + ' 日';
+        else { try { ds = pd.toLocaleDateString(LOC[lang] || lang, { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { ds = pd.toISOString().slice(0, 10); } }
+      }
+      var tr = lang !== 'zh-Hant' && (window.OK_I18N || {})['rel_' + r.v] ? T('rel_' + r.v) : '';
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="rv"><b></b><span></span></div><div class="rd"></div>';
+      li.querySelector('b').textContent = r.v;
+      li.querySelector('span').textContent = ds;
+      var rd = li.querySelector('.rd');
+      rd.innerHTML = tr || r.html;
+      if (!tr && lang !== 'zh-Hant') rd.setAttribute('lang', 'zh-Hant');
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    document.getElementById('relEmpty').hidden = true;
+  }
+  document.addEventListener('ok:lang', function () { renderLatest(); renderRels(); });
+
+  // 前後比較：拖線（鍵盤左右鍵也可以）
+  var cmp = document.getElementById('cmp'), r = document.getElementById('cmpR');
+  r.addEventListener('input', function () { cmp.style.setProperty('--p', r.value + '%'); });
+})();
+</script>
+<script>window.OK_I18N = {"name": ["修圖都ok", "修图都ok", "Edit OK", "Edit OK", "Edit OK", "Edit OK", "Edit OK", "Edit OK", "Edit OK"], "ch": ["我都ok啊", "我都ok啊", "imokahhhh", "imokahhhh", "imokahhhh", "imokahhhh", "imokahhhh", "imokahhhh", "imokahhhh"], "nav_aria": ["網站", "网站", "Site", "サイト", "사이트", "Sitio", "Site", "साइट", "Laman"], "nav_privacy": ["隱私權政策", "隐私政策", "Privacy policy", "プライバシー", "개인정보 처리방침", "Privacidad", "Privacidade", "गोपनीयता नीति", "Privasi"], "_title": ["修圖都ok：在 Mac 上修 RAW，整批一次修好", "修图都ok：在 Mac 上修 RAW，整批一次修好", "Edit OK: edit RAW photos on your Mac, a whole batch at once", "Edit OK：Mac で RAW をまとめて編集", "Edit OK: Mac에서 RAW 사진을 한 번에 보정", "Edit OK: edita fotos RAW en tu Mac, todas de una vez", "Edit OK: edite fotos RAW no Mac, todas de uma vez", "Edit OK: Mac पर RAW फ़ोटो एडिट करें, सारी एक साथ", "Edit OK: edit foto RAW di Mac, sekali gus"], "_desc": ["匯入 RAW，套上濾鏡，把整批照片一次修好。免費測試版，macOS 14 以上。", "导入 RAW，套上滤镜，把整批照片一次修好。免费测试版，macOS 14 及以上。", "Import RAW photos, apply a look and finish the whole batch at once. Free beta, macOS 14 or later.", "RAW を読み込み、フィルターをかけて、まとめて仕上げます。無料ベータ版、macOS 14 以降。", "RAW를 가져와 필터를 입히고 전체 사진을 한 번에 마무리하세요. 무료 베타, macOS 14 이상.", "Importa RAW, aplica un filtro y termina todas las fotos de una vez. Beta gratuita, macOS 14 o posterior.", "Importe RAW, aplique um filtro e finalize todas as fotos de uma vez. Beta gratuita, macOS 14 ou posterior.", "RAW इंपोर्ट करें, फ़िल्टर लगाएँ और सारी फ़ोटो एक साथ पूरी करें। मुफ़्त बीटा, macOS 14 या नया।", "Import RAW, guna penapis dan siapkan semua foto sekali gus. Beta percuma, macOS 14 atau lebih baharu."], "icon_alt": ["修圖都ok 圖示", "修图都ok 图标", "Edit OK icon", "Edit OK のアイコン", "Edit OK 아이콘", "Icono de Edit OK", "Ícone do Edit OK", "Edit OK आइकन", "Ikon Edit OK"], "lede": ["匯入 RAW，套上濾鏡，把整批照片一次修好。", "导入 RAW，套上滤镜，把整批照片一次修好。", "Import RAW photos, apply a look and finish the whole batch at once.", "RAW を読み込み、フィルターをかけて、まとめて仕上げる。", "RAW를 가져와 필터를 입히고, 전체 사진을 한 번에 마무리하세요.", "Importa RAW, aplica un filtro y termina todas las fotos de una vez.", "Importe RAW, aplique um filtro e finalize todas as fotos de uma vez.", "RAW इंपोर्ट करें, फ़िल्टर लगाएँ और सारी फ़ोटो एक साथ पूरी करें।", "Import RAW, guna penapis dan siapkan semua foto sekali gus."], "dl": ["下載", "下载", "Download", "ダウンロード", "다운로드", "Descargar", "Baixar", "डाउनलोड", "Muat turun"], "dl_ver": ["下載 {v} 測試版", "下载 {v} 测试版", "Download {v} beta", "{v} ベータ版をダウンロード", "{v} 베타 다운로드", "Descargar beta {v}", "Baixar beta {v}", "{v} बीटा डाउनलोड करें", "Muat turun beta {v}"], "dl_meta": ["免費，macOS 14 以上，{size}，{date} 發布", "免费，macOS 14 及以上，{size}，{date} 发布", "Free, macOS 14 or later, {size}, released {date}", "無料、macOS 14 以降、{size}、{date} 公開", "무료, macOS 14 이상, {size}, {date} 출시", "Gratis, macOS 14 o posterior, {size}, publicado el {date}", "Grátis, macOS 14 ou posterior, {size}, lançado em {date}", "मुफ़्त, macOS 14 या नया, {size}, {date} को जारी", "Percuma, macOS 14 atau lebih baharu, {size}, dikeluarkan {date}"], "req": ["免費測試版，macOS 14 以上", "免费测试版，macOS 14 及以上", "Free beta, macOS 14 or later", "無料ベータ版、macOS 14 以降", "무료 베타, macOS 14 이상", "Beta gratuita, macOS 14 o posterior", "Beta gratuita, macOS 14 ou posterior", "मुफ़्त बीटा, macOS 14 या नया", "Beta percuma, macOS 14 atau lebih baharu"], "shot_alt": ["修圖都ok 的畫面：左邊是照片，右邊是直方圖和調整拉桿", "修图都ok 的界面：左边是照片，右边是直方图和调整滑块", "The Edit OK window, with the photo on the left and the histogram and sliders on the right", "Edit OK の画面。左に写真、右にヒストグラムと調整スライダー", "Edit OK 화면. 왼쪽에 사진, 오른쪽에 히스토그램과 조정 슬라이더", "La ventana de Edit OK, con la foto a la izquierda y el histograma y los controles a la derecha", "A janela do Edit OK, com a foto à esquerda e o histograma e os controles à direita", "Edit OK की विंडो: बाईं ओर फ़ोटो, दाईं ओर हिस्टोग्राम और स्लाइडर", "Tetingkap Edit OK, dengan foto di kiri serta histogram dan peluncur di kanan"], "c_h": ["同一張 RAW", "同一张 RAW", "The same RAW file", "同じ 1 枚の RAW", "같은 RAW 한 장", "El mismo archivo RAW", "O mesmo arquivo RAW", "वही एक RAW फ़ाइल", "Fail RAW yang sama"], "c_sub": ["拖中間的線，看修圖前後", "拖动中间的线，看修图前后", "Drag the line to compare", "線を動かして前後を比較", "선을 끌어 전후를 비교", "Arrastra la línea para comparar", "Arraste a linha para comparar", "तुलना के लिए रेखा को खींचें", "Seret garisan untuk banding"], "before": ["修圖前", "修图前", "Before", "編集前", "보정 전", "Antes", "Antes", "पहले", "Sebelum"], "after": ["修圖後", "修图后", "After", "編集後", "보정 후", "Después", "Depois", "बाद में", "Selepas"], "before_alt": ["修圖前的照片，天空偏灰紫", "修图前的照片，天空偏灰紫", "The photo before editing, with a grey violet sky", "編集前の写真。空がグレーがかった紫", "보정 전 사진. 하늘이 회보라색", "La foto antes de editar, con un cielo gris violáceo", "A foto antes da edição, com o céu cinza arroxeado", "एडिट से पहले की फ़ोटो, आसमान धूसर बैंगनी", "Foto sebelum diedit, langit kelabu keunguan"], "after_alt": ["修圖後的照片，建築與天空變成暖色調", "修图后的照片，建筑与天空变成暖色调", "The photo after editing, with warm tones in the building and sky", "編集後の写真。建物と空が暖かい色調", "보정 후 사진. 건물과 하늘이 따뜻한 색조", "La foto después de editar, con tonos cálidos en el edificio y el cielo", "A foto depois da edição, com tons quentes no prédio e no céu", "एडिट के बाद की फ़ोटो, इमारत और आसमान में गर्म रंग", "Foto selepas diedit, bangunan dan langit bertona hangat"], "cmp_aria": ["修圖前後比較", "修图前后比较", "Compare before and after", "編集前後の比較", "보정 전후 비교", "Comparar antes y después", "Comparar antes e depois", "पहले और बाद की तुलना", "Banding sebelum dan selepas"], "w_h": ["一次整理很多張", "一次整理很多张", "Made for many photos", "たくさんの写真をまとめて", "많은 사진을 한 번에", "Para muchas fotos a la vez", "Para muitas fotos de uma vez", "एक साथ बहुत सारी फ़ोटो", "Untuk banyak foto sekali gus"], "w1_h": ["道慈老師修圖", "道慈老师修图", "TAO Edit", "TAO Edit", "TAO Edit", "TAO Edit", "TAO Edit", "TAO Edit", "TAO Edit"], "w1_p": ["一鍵處理水平、白平衡、影調和構圖，多選就整批套用。", "一键处理水平、白平衡、影调和构图，多选就整批应用。", "One click handles level, white balance, tone and crop. Select several photos to edit them all.", "水平、ホワイトバランス、階調、構図をワンクリックで調整。複数選べばまとめて適用します。", "한 번 클릭으로 수평, 화이트 밸런스, 톤, 구도를 조정합니다. 여러 장을 고르면 한꺼번에 적용됩니다.", "Un clic ajusta el nivel, el balance de blancos, los tonos y el encuadre. Selecciona varias fotos y se aplica a todas.", "Um clique ajusta o nível, o balanço de branco, os tons e o enquadramento. Selecione várias fotos para aplicar a todas.", "एक क्लिक में लेवल, व्हाइट बैलेंस, टोन और क्रॉप ठीक। कई फ़ोटो चुनें तो सब पर लागू होता है।", "Satu klik melaraskan aras, imbangan putih, ton dan komposisi. Pilih beberapa foto untuk mengedit semuanya."], "w2_h": ["AI 挑圖", "AI 选图", "AI Pick", "AI セレクト", "AI 셀렉트", "Selección con IA", "Seleção com IA", "AI पिक", "Pilihan AI"], "w2_p": ["連拍只留最好的一張，閉眼和糊掉的先跳過，挑中的打上星號。", "连拍只留最好的一张，闭眼和模糊的先跳过，选中的打上星标。", "Keeps the best shot of each burst, skips closed eyes and blur, and stars the picks.", "連写からいちばん良い 1 枚を残し、目つぶりやブレを避けて、選んだ写真に星を付けます。", "연사에서 가장 좋은 한 장만 남기고, 눈 감은 사진과 흔들린 사진은 건너뛰며, 고른 사진에 별을 답니다.", "Deja la mejor toma de cada ráfaga, descarta ojos cerrados y fotos movidas, y marca con estrella las elegidas.", "Mantém a melhor foto de cada sequência, pula olhos fechados e fotos borradas e marca as escolhidas com estrela.", "हर बर्स्ट की सबसे अच्छी फ़ोटो रखता है, बंद आँखें और धुंधली फ़ोटो छोड़ता है, और चुनी हुई पर स्टार लगाता है।", "Menyimpan foto terbaik daripada setiap siri, melangkau mata tertutup dan foto kabur, serta menandakan pilihan dengan bintang."], "w3_h": ["RAW 與批次輸出", "RAW 与批量导出", "RAW in, batch out", "RAW から一括書き出し", "RAW부터 일괄 내보내기까지", "De RAW a exportación en lote", "Do RAW à exportação em lote", "RAW से बैच एक्सपोर्ट तक", "Daripada RAW ke eksport kelompok"], "w3_p": ["讀 Sony、Canon、Nikon 的 RAW，也收 JPG。修好的設定可以同步到整批，再一起輸出。", "读取 Sony、Canon、Nikon 的 RAW，也支持 JPG。修好的设置可以同步到整批，再一起导出。", "Reads RAW from Sony, Canon and Nikon, plus JPG. Sync your settings across the batch, then export together.", "Sony、Canon、Nikon の RAW と JPG に対応。設定をまとめて同期し、一括で書き出せます。", "Sony, Canon, Nikon의 RAW와 JPG를 읽습니다. 설정을 전체에 동기화한 뒤 한꺼번에 내보내세요.", "Lee RAW de Sony, Canon y Nikon, y también JPG. Sincroniza los ajustes en todo el lote y expórtalo junto.", "Lê RAW da Sony, Canon e Nikon, além de JPG. Sincronize os ajustes em todo o lote e exporte tudo junto.", "Sony, Canon और Nikon के RAW और JPG भी पढ़ता है। सेटिंग्स पूरे बैच पर सिंक करें, फिर एक साथ एक्सपोर्ट करें।", "Membaca RAW daripada Sony, Canon dan Nikon, serta JPG. Segerakkan tetapan ke seluruh kelompok, kemudian eksport bersama."], "get_aria": ["測試版說明與更新紀錄", "测试版说明与更新记录", "About the beta and release notes", "ベータ版についてとアップデート履歴", "베타 안내와 업데이트 기록", "Sobre la beta y novedades", "Sobre a beta e novidades", "बीटा और अपडेट इतिहास", "Tentang beta dan nota keluaran"], "beta_h": ["這是測試版", "这是测试版", "This is a beta", "これはベータ版です", "베타 버전입니다", "Esto es una beta", "Esta é uma versão beta", "यह बीटा वर्शन है", "Ini versi beta"], "beta1": ["功能全部免費開放，正式版之後會收費。", "功能全部免费开放，正式版之后会收费。", "Every feature is free for now. The final version will be paid.", "今はすべての機能が無料です。正式版は有料になります。", "지금은 모든 기능이 무료입니다. 정식 버전은 유료로 바뀝니다.", "Por ahora todas las funciones son gratis. La versión final será de pago.", "Por enquanto, todos os recursos são gratuitos. A versão final será paga.", "अभी सारे फ़ीचर मुफ़्त हैं। फ़ाइनल वर्शन के लिए पैसे लगेंगे।", "Buat masa ini semua ciri percuma. Versi penuh akan berbayar."], "beta2": ["App 不會改寫你的原始照片，重要的檔案還是請先備份。", "App 不会改写你的原始照片，重要的文件还是请先备份。", "The app never rewrites your original photos. Still, please back up anything important first.", "元の写真を書き換えることはありません。それでも大切なファイルは先にバックアップしてください。", "앱은 원본 사진을 고쳐 쓰지 않습니다. 그래도 중요한 파일은 먼저 백업해 주세요.", "La app nunca modifica tus fotos originales. Aun así, haz antes una copia de lo importante.", "O app nunca altera suas fotos originais. Mesmo assim, faça backup do que for importante.", "ऐप आपकी मूल फ़ोटो को कभी नहीं बदलता। फिर भी ज़रूरी फ़ाइलों का पहले बैकअप ले लें।", "Apl tidak mengubah foto asal anda. Namun, sila sandarkan fail penting terlebih dahulu."], "beta3": ["Fujifilm、Ricoh 和黑白機身的 RAW，以及接相機連線拍攝，還沒用實機完整測過。", "Fujifilm、Ricoh 和黑白机身的 RAW，以及连接相机联机拍摄，还没用实机完整测过。", "RAW from Fujifilm, Ricoh and monochrome cameras, and tethered shooting, haven’t been fully tested on real cameras yet.", "Fujifilm、Ricoh、モノクロ機の RAW と、カメラをつないだテザー撮影は、まだ実機で十分に確認できていません。", "Fujifilm, Ricoh, 흑백 카메라의 RAW와 카메라 연결 촬영은 아직 실제 기기로 충분히 시험하지 못했습니다.", "Los RAW de Fujifilm, Ricoh y cámaras monocromas, y el disparo conectado, aún no se han probado a fondo con cámaras reales.", "Os RAW da Fujifilm, da Ricoh e de câmeras monocromáticas, e a captura conectada, ainda não foram totalmente testados com câmeras reais.", "Fujifilm, Ricoh और मोनोक्रोम कैमरों के RAW, और टेदर शूटिंग, अभी असली कैमरों पर पूरी तरह नहीं जाँचे गए हैं।", "RAW daripada Fujifilm, Ricoh dan kamera monokrom, serta penggambaran bersambung, belum diuji sepenuhnya dengan kamera sebenar."], "beta4!": ["遇到問題請來信 <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>。", "遇到问题请发邮件至 <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>。", "Found a problem? Email <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>.", "問題があれば <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a> までお知らせください。", "문제가 있으면 <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>으로 알려 주세요.", "¿Algún problema? Escribe a <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>.", "Algum problema? Escreva para <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>.", "कोई समस्या हो तो <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a> पर ईमेल करें।", "Ada masalah? E-mel <a class=\"link\" href=\"mailto:imokahhhh@gmail.com\">imokahhhh@gmail.com<\/a>."], "rel_h": ["更新紀錄", "更新记录", "Release notes", "アップデート履歴", "업데이트 기록", "Novedades", "Novidades", "अपडेट इतिहास", "Nota keluaran"], "rel_empty": ["App 會在背景下載新版本，等你結束 App 才安裝。", "App 会在后台下载新版本，等你退出 App 才安装。", "New versions download in the background and install when you quit the app.", "新しいバージョンはバックグラウンドでダウンロードされ、App を終了したときにインストールされます。", "새 버전은 백그라운드에서 내려받고, 앱을 종료할 때 설치됩니다.", "Las nuevas versiones se descargan en segundo plano y se instalan al cerrar la app.", "Novas versões são baixadas em segundo plano e instaladas quando você fecha o app.", "नए वर्शन बैकग्राउंड में डाउनलोड होते हैं और ऐप बंद करने पर इंस्टॉल होते हैं।", "Versi baharu dimuat turun di latar belakang dan dipasang apabila anda menutup apl."], "meta2": ["免費測試版，macOS 14 以上，已通過 Apple 公證", "免费测试版，macOS 14 及以上，已通过 Apple 公证", "Free beta, macOS 14 or later, notarized by Apple", "無料ベータ版、macOS 14 以降、Apple の公証済み", "무료 베타, macOS 14 이상, Apple 공증 완료", "Beta gratuita, macOS 14 o posterior, notarizada por Apple", "Beta gratuita, macOS 14 ou posterior, notarizada pela Apple", "मुफ़्त बीटा, macOS 14 या नया, Apple द्वारा नोटराइज़्ड", "Beta percuma, macOS 14 atau lebih baharu, dinotari oleh Apple"], "rel_1.0": ["", "<ul><li>第一个公开版本，功能全部开放。正式版之后会收费。<\/li><li>导入 RAW 或 JPG，套上 TAO 等滤镜，再调整光线、颜色、曲线与局部。<\/li><li>一键“道慈老师修图”：一次处理水平、白平衡、影调与构图，多选就整批应用。<\/li><li>AI 选图、同步设置、批量导出，适合一次整理很多张照片。<\/li><li>有新版本时在后台下载，退出 App 时安装。<\/li><\/ul>", "<ul><li>First public version, with every feature open. The final version will be paid.<\/li><li>Import RAW or JPG, apply TAO and other looks, then adjust light, color, curves and local areas.<\/li><li>One-click TAO Edit handles level, white balance, tone and crop, for one photo or a whole selection.<\/li><li>AI Pick, synced settings and batch export for working through many photos.<\/li><li>New versions download in the background and install when you quit.<\/li><\/ul>", "<ul><li>最初の公開バージョン。すべての機能を使えます。正式版は有料になります。<\/li><li>RAW や JPG を読み込み、TAO などのフィルターをかけ、光、色、カーブ、部分補正を調整できます。<\/li><li>ワンクリックの TAO Edit で水平、ホワイトバランス、階調、構図をまとめて調整。複数選択にも対応します。<\/li><li>AI セレクト、設定の同期、一括書き出しで、たくさんの写真を整理できます。<\/li><li>新しいバージョンはバックグラウンドでダウンロードされ、終了時にインストールされます。<\/li><\/ul>", "<ul><li>첫 공개 버전입니다. 모든 기능을 쓸 수 있으며, 정식 버전은 유료로 바뀝니다.<\/li><li>RAW나 JPG를 가져와 TAO 등의 필터를 입히고 빛, 색, 커브, 부분 보정을 조정합니다.<\/li><li>한 번 클릭하는 TAO Edit이 수평, 화이트 밸런스, 톤, 구도를 조정하며 여러 장에도 적용됩니다.<\/li><li>AI 셀렉트, 설정 동기화, 일괄 내보내기로 많은 사진을 정리할 수 있습니다.<\/li><li>새 버전은 백그라운드에서 내려받고 종료할 때 설치됩니다.<\/li><\/ul>", "<ul><li>Primera versión pública, con todas las funciones abiertas. La versión final será de pago.<\/li><li>Importa RAW o JPG, aplica TAO y otros filtros, y ajusta luz, color, curvas y zonas concretas.<\/li><li>TAO Edit ajusta con un clic el nivel, el balance de blancos, los tonos y el encuadre, en una foto o en toda la selección.<\/li><li>Selección con IA, ajustes sincronizados y exportación en lote para trabajar con muchas fotos.<\/li><li>Las nuevas versiones se descargan en segundo plano y se instalan al cerrar.<\/li><\/ul>", "<ul><li>Primeira versão pública, com todos os recursos liberados. A versão final será paga.<\/li><li>Importe RAW ou JPG, aplique TAO e outros filtros e ajuste luz, cor, curvas e áreas específicas.<\/li><li>O TAO Edit ajusta com um clique o nível, o balanço de branco, os tons e o enquadramento, em uma foto ou em toda a seleção.<\/li><li>Seleção com IA, ajustes sincronizados e exportação em lote para lidar com muitas fotos.<\/li><li>Novas versões são baixadas em segundo plano e instaladas ao fechar.<\/li><\/ul>", "<ul><li>पहला सार्वजनिक वर्शन, सारे फ़ीचर खुले हैं। फ़ाइनल वर्शन के लिए पैसे लगेंगे।<\/li><li>RAW या JPG इंपोर्ट करें, TAO जैसे फ़िल्टर लगाएँ, फिर रोशनी, रंग, कर्व और चुने हुए हिस्से ठीक करें।<\/li><li>एक क्लिक का TAO Edit लेवल, व्हाइट बैलेंस, टोन और क्रॉप ठीक करता है, एक फ़ोटो पर या पूरे चयन पर।<\/li><li>AI पिक, सेटिंग्स सिंक और बैच एक्सपोर्ट से बहुत सारी फ़ोटो सँभालें।<\/li><li>नए वर्शन बैकग्राउंड में डाउनलोड होते हैं और ऐप बंद करने पर इंस्टॉल होते हैं।<\/li><\/ul>", "<ul><li>Versi awam pertama, semua ciri dibuka. Versi penuh akan berbayar.<\/li><li>Import RAW atau JPG, guna TAO dan penapis lain, kemudian laraskan cahaya, warna, lengkung dan kawasan tertentu.<\/li><li>TAO Edit melaraskan aras, imbangan putih, ton dan komposisi dengan satu klik, untuk satu foto atau semua yang dipilih.<\/li><li>Pilihan AI, tetapan disegerakkan dan eksport kelompok untuk mengurus banyak foto.<\/li><li>Versi baharu dimuat turun di latar belakang dan dipasang apabila anda menutup apl.<\/li><\/ul>"]};</script>
+<script>// ok-i18n: imokahhhh.com 共用多國語言。順序 = 網址 ?lang= → 使用者上次選的（全站共用 ok-lang）→ 瀏覽器語言 → English
+// 用法：頁面先放一段 inline script 設定 window.OK_I18N = { key: [9 個語言] }（順序同 LANGS），再放這支程式。
+// 標記：data-i="key"（換 textContent；key 以 ! 結尾換 innerHTML）、data-ia="aria-label:key;title:key2"（換屬性）。
+// 特殊 key：_title（document.title）、_desc（meta description）。
+(function () {
+  var D = window.OK_I18N || {};
+  var LANGS = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'es', 'pt', 'hi', 'ms'];
+  var NAMES = { 'zh-Hant': '繁體中文', 'zh-Hans': '简体中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', pt: 'Português', hi: 'हिन्दी', ms: 'Bahasa Melayu' };
+  var SHORT = { 'zh-Hant': '繁中', 'zh-Hans': '简中', en: 'EN', ja: '日本語', ko: '한국어', es: 'ES', pt: 'PT', hi: 'हिं', ms: 'MS' };
+  var cur = 'zh-Hant';
+  function norm(t) {
+    t = String(t || '').toLowerCase();
+    if (t.indexOf('zh') === 0) return /hant|-tw|-hk|-mo/.test(t) ? 'zh-Hant' : 'zh-Hans';
+    var b = t.split('-')[0];
+    if (b === 'id') return 'ms';
+    return LANGS.indexOf(b) >= 0 ? b : null;
+  }
+  function detect() {
+    var q = /[?&]lang=([\w-]+)/.exec(location.search);
+    if (q) { var n = LANGS.indexOf(q[1]) >= 0 ? q[1] : norm(q[1]); if (n) return n; }
+    try {
+      var saved = localStorage.getItem('ok-lang') || localStorage.getItem('bk-lang');
+      if (LANGS.indexOf(saved) >= 0) return saved;
+    } catch (e) {}
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+    for (var i = 0; i < list.length; i++) { var l = norm(list[i]); if (l) return l; }
+    return 'en';
+  }
+  function t(key, lang) {
+    var v = D[key]; if (!v) return '';
+    var s = v[LANGS.indexOf(lang || cur)];
+    return s == null || s === '' ? (v[2] || v[0]) : s;   // 缺翻譯時退回英文，再退回繁中
+  }
+  function fmt(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; }); }
+  function apply(lang) {
+    cur = lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i]').forEach(function (el) {
+      var k = el.getAttribute('data-i'), v = t(k);
+      if (!v) return;
+      if (k.slice(-1) === '!') el.innerHTML = v; else el.textContent = v;
+    });
+    document.querySelectorAll('[data-ia]').forEach(function (el) {
+      el.getAttribute('data-ia').split(';').forEach(function (pair) {
+        var p = pair.split(':'); if (p.length === 2 && D[p[1]]) el.setAttribute(p[0].trim(), t(p[1].trim()));
+      });
+    });
+    if (D._title) document.title = t('_title');
+    var md = document.querySelector('meta[name="description"]'); if (md && D._desc) md.setAttribute('content', t('_desc'));
+    var c = document.getElementById('langCur'); if (c) { c.textContent = SHORT[lang]; }
+    var b = document.getElementById('langBtn'); if (b) b.setAttribute('aria-label', 'Language: ' + NAMES[lang]);
+    document.querySelectorAll('#langMenu [role="menuitemradio"]').forEach(function (x) { x.setAttribute('aria-checked', String(x.getAttribute('lang') === lang)); });
+    document.dispatchEvent(new CustomEvent('ok:lang', { detail: lang }));
+  }
+  window.OK = { t: t, fmt: fmt, lang: function () { return cur; }, apply: apply, LANGS: LANGS };
+
+  // 語言選單：地球圖示 + 簡稱，點開是各語言的原文名稱
+  var btn = document.getElementById('langBtn'), menu = document.getElementById('langMenu'), wrap = document.getElementById('lang');
+  if (btn && menu && wrap) {
+    LANGS.forEach(function (l) {
+      var li = document.createElement('li'); li.setAttribute('role', 'none');
+      var x = document.createElement('button');
+      x.type = 'button'; x.setAttribute('role', 'menuitemradio'); x.setAttribute('lang', l); x.textContent = NAMES[l];
+      x.addEventListener('click', function () {
+        try { localStorage.setItem('ok-lang', l); } catch (e) {}
+        close(); apply(l); btn.focus();
+      });
+      li.appendChild(x); menu.appendChild(li);
+    });
+    var open = function () { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); var c = menu.querySelector('[aria-checked="true"]') || menu.querySelector('button'); c.focus(); };
+    var close = function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', function () { if (menu.hidden) open(); else close(); });
+    document.addEventListener('click', function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(); });
+    menu.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { close(); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+  }
+  apply(detect());
+})();
+</script>
+</body>
+</html>
